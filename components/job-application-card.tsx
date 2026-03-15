@@ -93,7 +93,7 @@ export default function JobApplicationCard({
   return (
     <>
       <Card
-        className="cursor-pointer transition-shadow hover:shadow-lg bg-white group shadow-sm"
+        className="cursor-pointer transition-all hover:shadow-md hover:border-indigo-200 bg-white group shadow-sm"
         {...dragHandleProps}
       >
         <CardContent className="p-4">
@@ -113,7 +113,7 @@ export default function JobApplicationCard({
                   {job.tags.map((tag, index) => (
                     <span
                       key={index}
-                      className="px-2 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"
+                      className="px-2 py-0.5 text-xs rounded-full bg-indigo-50 text-indigo-700"
                     >
                       {tag}
                     </span>
@@ -174,8 +174,8 @@ export default function JobApplicationCard({
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Add Job Application</DialogTitle>
-            <DialogDescription>Track a new job application</DialogDescription>
+            <DialogTitle>Edit Application</DialogTitle>
+            <DialogDescription>Update application details</DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={handleUpdate}>
             <div className="space-y-4">

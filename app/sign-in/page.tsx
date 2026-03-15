@@ -1,14 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
@@ -18,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { signIn } from "@/lib/auth/auth-client";
 import { useRouter } from "next/navigation";
+import { Rocket } from "lucide-react";
 
 const signInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -50,78 +43,95 @@ export default function SignIn() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] justify-center items-center bg-white ">
-      <Card className=" w-full  max-w-md border-gray-200 shadow-lg">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-black">
-            Sign In
-          </CardTitle>
-          <CardDescription className="text-gray-600">
-            Enter your credentials to access your account.
-          </CardDescription>
-        </CardHeader>
-        <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent className=" space-y-4">
+    <div className="flex min-h-[calc(100vh-4rem)]">
+      {/* Left decorative panel */}
+      <div className="hidden lg:flex lg:w-1/2 bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 p-12 flex-col justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500 text-white">
+            <Rocket className="h-4 w-4" />
+          </div>
+          <span className="text-xl font-bold text-white">CareerPilot</span>
+        </div>
+        <div>
+          <blockquote className="text-2xl font-medium leading-relaxed text-indigo-100">
+            &ldquo;CareerPilot completely transformed how I manage my job
+            search. I went from chaos to organized in minutes.&rdquo;
+          </blockquote>
+          <p className="mt-4 text-sm text-indigo-300">
+            &mdash; A happy job seeker
+          </p>
+        </div>
+        <div className="text-xs text-slate-500">&copy; 2026 CareerPilot</div>
+      </div>
+
+      {/* Right form panel */}
+      <div className="flex flex-1 items-center justify-center p-8">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Welcome back
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Sign in to your account to continue tracking your applications.
+            </p>
+          </div>
+
+          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
             {serverError && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-3">
+              <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-600">
                 {serverError}
-              </p>
+              </div>
             )}
             <div className="space-y-2">
-              <Label className="text-gray-700" htmlFor="email">
-                Email
-              </Label>
+              <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
-                placeholder="rita@example.com"
+                placeholder="you@example.com"
                 type="email"
-                className="border-gray-300 focus:border-primary focus:ring-primary"
+                className="h-11"
                 {...form.register("email")}
               />
+              {form.formState.errors.email && (
+                <p className="text-xs text-red-500">
+                  {form.formState.errors.email.message}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
-              <Label className="text-gray-700" htmlFor="password">
-                Password
-              </Label>
+              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
-                placeholder="********"
+                placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
                 type="password"
+                className="h-11"
                 {...form.register("password")}
-                className="border-gray-300 focus:border-primary focus:ring-primary"
               />
+              {form.formState.errors.password && (
+                <p className="text-xs text-red-500">
+                  {form.formState.errors.password.message}
+                </p>
+              )}
             </div>
-            {form.formState.errors.email && (
-              <p className="text-sm text-red-600">
-                {form.formState.errors.email.message}
-              </p>
-            )}
-            {form.formState.errors.password && (
-              <p className="text-sm text-red-600">
-                {form.formState.errors.password.message}
-              </p>
-            )}
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
             <Button
               type="submit"
               disabled={form.formState.isSubmitting}
-              className="w-full bg-primary  hover:bg-primary/90"
+              className="w-full h-11 bg-indigo-600 hover:bg-indigo-700"
             >
-              Sign In
+              {form.formState.isSubmitting ? "Signing in..." : "Sign In"}
             </Button>
-            <p className="text-sm text-center text-gray-600">
-              Don't have an account?{" "}
-              <Link
-                href={"/sign-up"}
-                className="text-primary font-medium hover:underline"
-              >
-                Sign Up
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/sign-up"
+              className="font-medium text-indigo-600 hover:underline"
+            >
+              Create one
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

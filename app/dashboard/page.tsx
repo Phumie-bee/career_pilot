@@ -1,12 +1,11 @@
 import KanbanBoard from "@/components/kanban-board";
 import getSession from "@/lib/auth/auth";
 import connectDB from "@/lib/db";
-import { Board, Column } from "@/lib/models";
+import { Board } from "@/lib/models";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-export async function getBoard(userId: string) {
-  "use cache";
+async function getBoard(userId: string) {
   await connectDB();
   const boardDoc = await Board.findOne({
     userId: userId,
@@ -18,26 +17,31 @@ export async function getBoard(userId: string) {
     },
   });
   if (!boardDoc) return null;
-  const board = JSON.parse(JSON.stringify(boardDoc));
-  return board;
+  return JSON.parse(JSON.stringify(boardDoc));
 }
 
-export async function DashboardPage() {
+async function DashboardContent() {
   const session = await getSession();
-  const board = await getBoard(session?.user.id || "");
   if (!session?.user) {
     redirect("/sign-in");
   }
 
-  console.log("User's board:", board);
+  const board = await getBoard(session.user.id);
+
   return (
-    <div className="min-h-screen bg-white">
-      <div className="container mx-auto p-6">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-black">{board?.name}</h1>
-          <p className="text-gray-600">Track your job application</p>
+    <div className="min-h-screen bg-slate-50">
+      <div className="border-b bg-white">
+        <div className="container mx-auto px-6 py-5">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            {board?.name || "My Board"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage and track your job applications
+          </p>
         </div>
-        <KanbanBoard board={board} userId={session?.user.id} />
+      </div>
+      <div className="container mx-auto p-6">
+        <KanbanBoard board={board} userId={session.user.id} />
       </div>
     </div>
   );
@@ -45,8 +49,14 @@ export async function DashboardPage() {
 
 export default async function Dashboard() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <DashboardPage />
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen text-muted-foreground">
+          Loading dashboard...
+        </div>
+      }
+    >
+      <DashboardContent />
     </Suspense>
   );
 }

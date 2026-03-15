@@ -86,16 +86,18 @@ export default function CreateJobApplicationDialog({
       <DialogTrigger>
         <Button
           variant={"outline"}
-          className="w-full mb-4 justify-start text-muted-foreground border-dashed border-2 hover:border-solid hover:bg-muted/50"
+          className="w-full mb-4 justify-start text-muted-foreground border-dashed border-2 hover:border-indigo-300 hover:bg-indigo-50/50"
         >
           <Plus />
-          Add Job
+          Track Application
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Add Job Application</DialogTitle>
-          <DialogDescription>Track a new job application .</DialogDescription>
+          <DialogTitle>New Application</DialogTitle>
+          <DialogDescription>
+            Add a job application to your board.
+          </DialogDescription>
         </DialogHeader>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-5">

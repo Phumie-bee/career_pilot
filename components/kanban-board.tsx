@@ -2,14 +2,13 @@
 
 import { Board, Column, JobApplication } from "@/lib/models/models.types";
 import {
-  Award,
-  Calendar,
-  CheckCircle2,
-  Mic,
-  MoreHorizontal,
+  Ban,
+  MessageSquare,
   MoreVertical,
+  Send,
+  Sparkles,
   Trash2,
-  XCircle,
+  Trophy,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import {
@@ -40,6 +39,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
+import { deleteColumn } from "@/lib/actions/deleteColumn";
 
 interface KanbanBoardProps {
   board: Board;
@@ -48,28 +48,34 @@ interface KanbanBoardProps {
 
 interface ColConfig {
   color: string;
+  dotColor: string;
   icon: React.ReactNode;
 }
 const COLUMN_CONFIG: Array<ColConfig> = [
   {
-    color: "bg-cyan-500",
-    icon: <Calendar className="h-4 w-4" />,
+    color: "border-indigo-500",
+    dotColor: "bg-indigo-500",
+    icon: <Sparkles className="h-4 w-4" />,
   },
   {
-    color: "bg-purple-500",
-    icon: <CheckCircle2 className="h-4 w-4" />,
+    color: "border-sky-500",
+    dotColor: "bg-sky-500",
+    icon: <Send className="h-4 w-4" />,
   },
   {
-    color: "bg-green-500",
-    icon: <Mic className="h-4 w-4" />,
+    color: "border-amber-500",
+    dotColor: "bg-amber-500",
+    icon: <MessageSquare className="h-4 w-4" />,
   },
   {
-    color: "bg-yellow-500",
-    icon: <Award className="h-4 w-4" />,
+    color: "border-emerald-500",
+    dotColor: "bg-emerald-500",
+    icon: <Trophy className="h-4 w-4" />,
   },
   {
-    color: "bg-red-500",
-    icon: <XCircle className="h-4 w-4" />,
+    color: "border-rose-500",
+    dotColor: "bg-rose-500",
+    icon: <Ban className="h-4 w-4" />,
   },
 ];
 
@@ -91,33 +97,61 @@ function DroppableColumn({
       columnId: column._id,
     },
   });
+  const handleDeleteColumn = async () => {
+    try {
+      const result = await deleteColumn(column._id);
+      if (result.error) {
+        console.error("Failed to delete column:", result.error);
+      } else {
+        // Optionally, you can trigger a state update or refetch the board data here
+        // to reflect the deleted column in the UI.
+      }
+    } catch (error) {
+      console.error("Failed to delete column:", error);
+    }
+    // Implement column deletion logic here, e.g., call an API route to delete the column
+    // and then update the local state to reflect the changes.
+  };
 
-  const sortedJobs =
-    column.jobApplications?.sort((a, b) => a.order - b.order) || [];
+  const sortedJobs = [...(column.jobApplications || [])].sort(
+    (a, b) => a.order - b.order,
+  );
   return (
-    <Card className="min-w-[300px] flex-shrink-0 shadow-md p-0">
-      <CardHeader
-        className={`${config.color} text-white rounded-t-lg pb-3 pt-3`}
-      >
+    <Card
+      className={`min-w-80 shrink-0 shadow-sm border-t-4 p-0 ${config.color}`}
+    >
+      <CardHeader className="bg-white rounded-t-lg pb-3 pt-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {config.icon}
-            <CardTitle className="text-white text-base font-semibold">
-              {column.name}
-            </CardTitle>
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-lg ${config.dotColor} text-white`}
+            >
+              {config.icon}
+            </div>
+            <div>
+              <CardTitle className="text-sm font-semibold text-slate-800">
+                {column.name}
+              </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                {sortedJobs.length} {sortedJobs.length === 1 ? "item" : "items"}
+              </p>
+            </div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 text-white hover:bg-white/20"
+                className="h-7 w-7 text-slate-400 hover:text-slate-600"
               >
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem className="text-destructive">
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={handleDeleteColumn}
+              >
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete Column
               </DropdownMenuItem>
@@ -128,17 +162,17 @@ function DroppableColumn({
 
       <CardContent
         ref={setNodeRef}
-        className={`space-y-2 pt-4 bg-gray-50/50 min-h-[400px] rounded-b-lg ${
-          isOver ? "ring-2 ring-blue-500" : ""
+        className={`space-y-2 pt-3 pb-3 bg-slate-50/80 min-h-96 rounded-b-lg ${
+          isOver ? "ring-2 ring-indigo-400 bg-indigo-50/50" : ""
         }`}
       >
         <SortableContext
           items={sortedJobs.map((job) => job._id)}
           strategy={verticalListSortingStrategy}
         >
-          {sortedJobs.map((job, key) => (
+          {sortedJobs.map((job) => (
             <SortableJobCard
-              key={key}
+              key={job._id}
               job={{ ...job, columnId: job.columnId || column._id }}
               columns={sortedColumns}
             />
@@ -193,7 +227,7 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const { columns, moveJob } = useBoard(board);
 
-  const sortedColumns = columns?.sort((a, b) => a.order - b.order) || [];
+  const sortedColumns = [...(columns || [])].sort((a, b) => a.order - b.order);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -222,8 +256,9 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
     let sourceIndex = -1;
 
     for (const column of sortedColumns) {
-      const jobs =
-        column.jobApplications.sort((a, b) => a.order - b.order) || [];
+      const jobs = [...(column.jobApplications || [])].sort(
+        (a, b) => a.order - b.order,
+      );
       const jobIndex = jobs.findIndex((j) => j._id === activeId);
       if (jobIndex !== -1) {
         draggedJob = jobs[jobIndex];
@@ -264,8 +299,9 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
 
       if (!targetColumnObj) return;
 
-      const allJobsInTargetOriginal =
-        targetColumnObj.jobApplications.sort((a, b) => a.order - b.order) || [];
+      const allJobsInTargetOriginal = [
+        ...(targetColumnObj.jobApplications || []),
+      ].sort((a, b) => a.order - b.order);
 
       const allJobsInTargetFiltered =
         allJobsInTargetOriginal.filter((j) => j._id !== activeId) || [];
@@ -314,14 +350,15 @@ export default function KanbanBoard({ board, userId }: KanbanBoardProps) {
     >
       <div className="space-y-4">
         <div className="flex gap-4 overflow-x-auto pb-4">
-          {sortedColumns.map((col, key) => {
-            const config = COLUMN_CONFIG[key] || {
-              color: "bg-gray-500",
-              icon: <Calendar className="h-4 w-4" />,
+          {sortedColumns.map((col, index) => {
+            const config = COLUMN_CONFIG[index] || {
+              color: "border-gray-400",
+              dotColor: "bg-gray-400",
+              icon: <Sparkles className="h-4 w-4" />,
             };
             return (
               <DroppableColumn
-                key={key}
+                key={col._id}
                 column={col}
                 config={config}
                 boardId={board._id}

@@ -1,10 +1,3 @@
-// rachealb3694_db_user
-// xDbT2cLy6kKdy2I2
-// const MONGODB_URI = process.env.MONGODB_URI;
-// if (!MONGODB_URI) {
-//   throw new Error("MONGODB_URI environment variable is not defined");
-// }
-
 import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;

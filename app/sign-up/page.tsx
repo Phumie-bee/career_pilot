@@ -1,23 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { authClient, signUp } from "@/lib/auth/auth-client";
+import { signUp, signOut } from "@/lib/auth/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Rocket } from "lucide-react";
 
 const signUpSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -32,6 +25,7 @@ export default function SignUp() {
   const form = useForm({
     resolver: zodResolver(signUpSchema),
   });
+
   const onSubmit = async (data: z.infer<typeof signUpSchema>) => {
     setServerError("");
     setSuccessMessage("");
@@ -43,112 +37,150 @@ export default function SignUp() {
       });
 
       if (result.error) {
-        console.error("Sign-up error:", result.error);
         setServerError(
           result.error.message || "Sign-up failed. Please try again.",
         );
       } else {
-        console.log("Sign-up successful:", result.data);
         form.reset();
-        setSuccessMessage(
-          "Account created successfully! Redirecting to sign in...",
-        );
+        setSuccessMessage("Account created! Redirecting...");
+        await signOut();
         setTimeout(() => router.push("/sign-in"), 2000);
       }
     } catch (error) {
-      console.error("Unexpected error:", error);
       setServerError("Something went wrong. Please try again.");
     }
   };
+
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] justify-center items-center bg-white ">
-      <Card className=" w-full  max-w-md border-gray-200 shadow-lg">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-black">
-            Sign Up
-          </CardTitle>
-          <CardDescription className="text-gray-600">
-            Create an account to start tracking your job applications.
-          </CardDescription>
-        </CardHeader>
-        <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent className=" space-y-4">
+    <div className="flex min-h-[calc(100vh-4rem)]">
+      {/* Left decorative panel */}
+      <div className="hidden lg:flex lg:w-1/2 bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 p-12 flex-col justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500 text-white">
+            <Rocket className="h-4 w-4" />
+          </div>
+          <span className="text-xl font-bold text-white">CareerPilot</span>
+        </div>
+        <div>
+          <h2 className="text-3xl font-bold text-white mb-4">
+            Start organizing your job search today
+          </h2>
+          <ul className="space-y-3 text-indigo-200">
+            <li className="flex items-center gap-2">
+              <div className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+              Visual Kanban boards for every stage
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+              Drag-and-drop application management
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+              Track salary, notes, and job details
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+              Completely free &mdash; no hidden costs
+            </li>
+          </ul>
+        </div>
+        <div className="text-xs text-slate-500">&copy; 2026 CareerPilot</div>
+      </div>
+
+      {/* Right form panel */}
+      <div className="flex flex-1 items-center justify-center p-8">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Create your account
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Get started in seconds. No credit card required.
+            </p>
+          </div>
+
+          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
             {serverError && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-3">
+              <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-600">
                 {serverError}
-              </p>
+              </div>
             )}
             {successMessage && (
-              <p className="text-sm text-green-600 bg-green-50 border border-green-200 rounded-md p-3">
+              <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-600">
                 {successMessage}
-              </p>
-            )}
-            {form.formState.errors.name && (
-              <p className="text-red-500 text-sm">
-                {form.formState.errors.name.message}
-              </p>
+              </div>
             )}
             <div className="space-y-2">
-              <Label className="text-gray-700" htmlFor="name">
-                Name
-              </Label>
+              <Label htmlFor="name">Full Name</Label>
               <Input
                 id="name"
-                placeholder="Rita Adekunle"
+                placeholder="Jane Doe"
                 type="text"
                 required
-                className="border-gray-300 focus:border-primary focus:ring-primary"
+                className="h-11"
                 {...form.register("name")}
               />
+              {form.formState.errors.name && (
+                <p className="text-xs text-red-500">
+                  {form.formState.errors.name.message}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
-              <Label className="text-gray-700" htmlFor="email">
-                Email
-              </Label>
+              <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
-                placeholder="rita@example.com"
+                placeholder="you@example.com"
                 type="email"
                 required
-                className="border-gray-300 focus:border-primary focus:ring-primary"
+                className="h-11"
                 {...form.register("email")}
               />
+              {form.formState.errors.email && (
+                <p className="text-xs text-red-500">
+                  {form.formState.errors.email.message}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
-              <Label className="text-gray-700" htmlFor="password">
-                Password
-              </Label>
+              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
-                placeholder="********"
+                placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
                 type="password"
                 required
                 minLength={8}
-                className="border-gray-300 focus:border-primary focus:ring-primary"
+                className="h-11"
                 {...form.register("password")}
               />
+              {form.formState.errors.password && (
+                <p className="text-xs text-red-500">
+                  {form.formState.errors.password.message}
+                </p>
+              )}
             </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
             <Button
               type="submit"
               disabled={form.formState.isSubmitting}
-              className="w-full bg-primary  hover:bg-primary/90"
+              className="w-full h-11 bg-indigo-600 hover:bg-indigo-700"
             >
-              {form.formState.isSubmitting ? "Creating account..." : "Sign Up"}
+              {form.formState.isSubmitting
+                ? "Creating account..."
+                : "Create Account"}
             </Button>
-            <p className="text-sm text-center text-gray-600">
-              Already have an account?{" "}
-              <Link
-                href={"/sign-in"}
-                className="text-primary font-medium hover:underline"
-              >
-                Sign In
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link
+              href="/sign-in"
+              className="font-medium text-indigo-600 hover:underline"
+            >
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
