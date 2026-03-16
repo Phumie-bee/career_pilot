@@ -5,12 +5,24 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { initializeUserBoard } from "../init-user-board";
 
-const client = new MongoClient(process.env.MONGODB_URI!, {});
-const db = client.db("job-application-tracker");
+let client: MongoClient;
+let db: ReturnType<MongoClient["db"]>;
+
+function getMongoClient() {
+  if (!client) {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error("MONGODB_URI environment variable is not defined");
+    }
+    client = new MongoClient(uri, {});
+    db = client.db("job-application-tracker");
+  }
+  return { client, db };
+}
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db, {
-    client,
+  database: mongodbAdapter(getMongoClient().db, {
+    client: getMongoClient().client,
   }),
   emailAndPassword: {
     enabled: true,
